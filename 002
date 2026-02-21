@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>工地·报销通 (6-7人团队)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: #f0f2f5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 12px;
+        }
+        .app-container {
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            border-radius: 32px 32px 24px 24px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            overflow: hidden;
+            padding: 24px 20px 32px;
+            margin: 16px 0;
+        }
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #1e293b;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        h1 small {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #64748b;
+            margin-left: auto;
+        }
+        .subhead {
+            color: #475569;
+            margin-bottom: 28px;
+            border-left: 4px solid #f59e0b;
+            padding-left: 14px;
+            font-size: 1rem;
+            background: #fffbeb;
+            border-radius: 0 8px 8px 0;
+            line-height: 1.4;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 20px 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+            border: 1px solid #e9eef2;
+        }
+        .flex-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        .badge {
+            background: #e2e8f0;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            color: #334155;
+            font-weight: 500;
+        }
+        .btn {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 12px 20px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #1e293b;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background: #f59e0b;
+            border: none;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 6px 14px rgba(245,158,11,0.25);
+        }
+        .btn-primary:active { background: #d97706; transform: scale(0.98); }
+        .btn-outline { background: white; border: 1.5px solid #f59e0b; color: #f59e0b; }
+        .input-field {
+            width: 100%;
+            padding: 16px 18px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 60px;
+            font-size: 1rem;
+            margin-bottom: 16px;
+            background: #f8fafc;
+            transition: 0.2s;
+        }
+        .input-field:focus {
+            border-color: #f59e0b;
+            outline: none;
+            background: white;
+        }
+        .file-label {
+            display: block;
+            background: #f1f5f9;
+            border-radius: 60px;
+            padding: 14px 18px;
+            text-align: center;
+            border: 1.5px dashed #94a3b8;
+            color: #334155;
+            font-weight: 500;
+            margin-bottom: 16px;
+            cursor: pointer;
+        }
+        .file-label input {
+            display: none;
+        }
+        .preview-img {
+            max-width: 100%;
+            max-height: 160px;
+            border-radius: 20px;
+            border: 2px solid white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 16px;
+            object-fit: cover;
+            background: #f1f5f9;
+        }
+        .divider {
+            height: 1px;
+            background: #e9eef2;
+            margin: 24px 0 20px;
+        }
+        .report-item {
+            background: #f9f9fc;
+            border-radius: 24px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 1px solid #edf2f7;
+            transition: 0.1s;
+        }
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+        .report-user {
+            background: #f59e0b20;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #b45309;
+        }
+        .report-detail {
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin: 6px 0 4px;
+            color: #0f172a;
+        }
+        .report-meta {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 8px 0 10px;
+        }
+        .report-date {
+            background: #e9eef2;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            color: #334155;
+        }
+        .thumb {
+            max-width: 100%;
+            border-radius: 16px;
+            margin-top: 8px;
+            max-height: 120px;
+            object-fit: cover;
+            background: #cbd5e1;
+        }
+        .logout-btn {
+            background: none;
+            border: 1px solid #e2e8f0;
+            padding: 8px 18px;
+            border-radius: 40px;
+            color: #475569;
+        }
+        .warning-note {
+            color: #b45309;
+            font-size: 0.9rem;
+            background: #ffeed9;
+            padding: 12px;
+            border-radius: 20px;
+            margin: 16px 0;
+        }
+        .text-center { text-align: center; }
+        .mt-4 { margin-top: 24px; }
+        .gap-2 { gap: 10px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+<div class="app-container" id="appContainer">
+    <!-- 动态视图会由JS控制渲染，但保留基础结构占位 -->
+    <div id="viewLogin" class="view">
+        <h1>工地报销<span>⛑️</span></h1>
+        <div class="subhead">6-7人班组 · 拍照上传 · 自动日期</div>
+        <div class="card">
+            <div class="flex-row"><span class="badge">登录</span></div>
+            <input type="text" id="loginUsername" class="input-field" placeholder="姓名（如 张三）" autocomplete="off">
+            <input type="password" id="loginPassword" class="input-field" placeholder="密码 (员工123456 / 管理员1472580)" value="123456">
+            <div class="grid-2">
+                <button class="btn btn-primary" id="doLogin">登录</button>
+                <button class="btn btn-outline" id="goToRegister">注册</button>
+            </div>
+            <p class="text-center" style="margin-top: 16px; color: #64748b; font-size: 0.9rem;">员工默认密码 123456<br>管理员：王琳 / 1472580</p>
+        </div>
+    </div>
+
+    <div id="viewRegister" class="view hidden">
+        <h1>加入班组</h1>
+        <div class="subhead">注册后密码默认为123456</div>
+        <div class="card">
+            <input type="text" id="regName" class="input-field" placeholder="你的名字（如 李四）">
+            <button class="btn btn-primary" id="doRegister" style="width:100%;">注册并登录</button>
+            <button class="btn" id="backToLogin" style="width:100%; margin-top: 12px;">← 返回登录</button>
+        </div>
+    </div>
+
+    <div id="viewHome" class="view hidden">
+        <!-- 动态头部由js填充 -->
+        <div class="flex-row">
+            <h2 id="homeGreeting">加载中...</h2>
+            <button class="logout-btn" id="logoutBtn">退出</button>
+        </div>
+        <!-- 报销表单 (仅员工可见，管理员没有) -->
+        <div id="employeeFormSection" class="card">
+            <div style="font-weight:600; margin-bottom:12px;">📸 拍照报销</div>
+            <input type="text" id="itemName" class="input-field" placeholder="物品名称 (例如 水泥)" value="水泥">
+            <input type="number" id="amount" class="input-field" placeholder="金额 (元)" step="0.01" value="50.00">
+            <label class="file-label" id="photoLabel">
+                📷 点击拍照或上传照片
+                <input type="file" id="photoFile" accept="image/*" capture="environment">
+            </label>
+            <img id="photoPreview" class="preview-img hidden" alt="预览">
+            <button class="btn btn-primary" id="submitReimbursement" style="width:100%;">提交报销 (自动记录日期)</button>
+        </div>
+
+        <!-- 报销列表标题 -->
+        <div class="flex-row">
+            <span class="badge" id="listTitle">报销记录</span>
+            <span id="recordCount">0</span>
+        </div>
+        <div id="reimbursementList" class="card" style="padding: 8px 4px;">
+            <!-- 动态渲染列表 -->
+            <p class="text-center" style="color:#94a3b8; padding: 20px;">暂无报销</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- 存储 keys ----------
+        const STORAGE_USERS = 'expense_users';
+        const STORAGE_REPORTS = 'expense_reports';
+
+        // ---------- 默认初始数据 (6-7人示例) 方便测试，但保留用户注册 ----------
+        function initDefaultData() {
+            // 初始化用户 (6-7人班组)
+            let users = loadUsers();
+            if (!users || users.length === 0) {
+                users = [
+                    { username: '赵大柱', password: '123456' },
+                    { username: '钱二毛', password: '123456' },
+                    { username: '孙三瓦', password: '123456' },
+                    { username: '李四刀', password: '123456' },
+                    { username: '周五金', password: '123456' },
+                    { username: '吴六砖', password: '123456' },
+                    { username: '郑七灰', password: '123456' },
+                ];
+                saveUsers(users);
+            }
+
+            let reports = loadReports();
+            if (!reports || reports.length === 0) {
+                // 生成几条示例报销 (日期稍早)
+                const demoItems = [
+                    { username: '赵大柱', item: '手电筒', amount: 35.0, date: '2025-03-02 18:22' },
+                    { username: '钱二毛', item: '安全帽', amount: 68.5, date: '2025-03-03 09:15' },
+                    { username: '孙三瓦', item: '手套', amount: 22.0, date: '2025-03-04 14:40' },
+                    { username: '李四刀', item: '钻头', amount: 120.0, date: '2025-03-05 11:10' },
+                ];
+                reports = [];
+                demoItems.forEach((d, idx) => {
+                    reports.push({
+                        id: 'rep_' + Date.now() + idx + Math.random(),
+                        username: d.username,
+                        itemName: d.item,
+                        amount: d.amount,
+                        dateTime: d.date,
+                        photoDataURL: '', // 无图演示
+                    });
+                });
+                saveReports(reports);
+            }
+        }
+
+        // 加载/保存辅助
+        function loadUsers() {
+            const data = localStorage.getItem(STORAGE_USERS);
+            return data ? JSON.parse(data) : null;
+        }
+        function saveUsers(users) {
+            localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+        }
+        function loadReports() {
+            const data = localStorage.getItem(STORAGE_REPORTS);
+            return data ? JSON.parse(data) : [];
+        }
+        function saveReports(reports) {
+            localStorage.setItem(STORAGE_REPORTS, JSON.stringify(reports));
+        }
+
+        // 初始化
+        initDefaultData();
+
+        // ---------- 全局状态 ----------
+        let currentUser = null;          // 用户名 (员工) 或 'admin' 代表管理员王琳
+        let isAdmin = false;
+
+        // DOM 元素
+        const viewLogin = document.getElementById('viewLogin');
+        const viewRegister = document.getElementById('viewRegister');
+        const viewHome = document.getElementById('viewHome');
+        const loginUsername = document.getElementById('loginUsername');
+        const loginPassword = document.getElementById('loginPassword');
+        const doLoginBtn = document.getElementById('doLogin');
+        const goToRegisterBtn = document.getElementById('goToRegister');
+        const backToLoginBtn = document.getElementById('backToLogin');
+        const doRegisterBtn = document.getElementById('doRegister');
+        const regName = document.getElementById('regName');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const homeGreeting = document.getElementById('homeGreeting');
+        const employeeFormSection = document.getElementById('employeeFormSection');
+        const submitReimbursement = document.getElementById('submitReimbursement');
+        const itemNameInput = document.getElementById('itemName');
+        const amountInput = document.getElementById('amount');
+        const photoFile = document.getElementById('photoFile');
+        const photoPreview = document.getElementById('photoPreview');
+        const reimbursementListDiv = document.getElementById('reimbursementList');
+        const listTitle = document.getElementById('listTitle');
+        const recordCountSpan = document.getElementById('recordCount');
+
+        // 预览图片
+        photoFile.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    photoPreview.src = ev.target.result;
+                    photoPreview.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                photoPreview.classList.add('hidden');
+                photoPreview.src = '';
+            }
+        });
+
+        // ---------- 视图切换 ----------
+        function showLogin() {
+            viewLogin.classList.remove('hidden');
+            viewRegister.classList.add('hidden');
+            viewHome.classList.add('hidden');
+        }
+        function showRegister() {
+            viewLogin.classList.add('hidden');
+            viewRegister.classList.remove('hidden');
+            viewHome.classList.add('hidden');
+        }
+        function showHome() {
+            viewLogin.classList.add('hidden');
+            viewRegister.classList.add('hidden');
+            viewHome.classList.remove('hidden');
+            renderHomeView();
+        }
+
+        // ---------- 渲染主页 (根据登录状态) ----------
+        function renderHomeView() {
+            if (!currentUser) return;
+            if (isAdmin) {
+                homeGreeting.innerText = '👩‍💼 管理员 王琳';
+                employeeFormSection.classList.add('hidden');  // 管理员不能提交报销
+                listTitle.innerText = '所有人员报销';
+            } else {
+                homeGreeting.innerText = `👷 工友 · ${currentUser}`;
+                employeeFormSection.classList.remove('hidden'); // 员工可见表单
+                listTitle.innerText = `💰 ${currentUser} 的报销`;
+            }
+            renderReimbursements();
+        }
+
+        // 渲染报销列表
+        function renderReimbursements() {
+            const allReports = loadReports() || [];
+            let filtered = [];
+            if (isAdmin) {
+                filtered = allReports;  // 管理员看到全部
+            } else {
+                filtered = allReports.filter(r => r.username === currentUser);
+            }
+            // 按日期倒序
+            filtered.sort((a, b) => (b.dateTime || '').localeCompare(a.dateTime || ''));
+
+            recordCountSpan.innerText = filtered.length;
+
+            if (filtered.length === 0) {
+                reimbursementListDiv.innerHTML = '<p class="text-center" style="color:#94a3b8; padding: 20px;">📭 暂无报销记录</p>';
+                return;
+            }
+
+            let html = '';
+            filtered.forEach(rep => {
+                const userLabel = isAdmin ? `<span class="report-user">${rep.username}</span>` : '';
+                const photoHtml = rep.photoDataURL ? `<img src="${rep.photoDataURL}" class="thumb" alt="照片">` : '<div style="background:#eef2f6; padding:12px; border-radius:16px; color:#64748b; text-align:center;">📷 无照片</div>';
+                html += `
+                    <div class="report-item">
+                        <div class="report-header">
+                            <span>${userLabel || '🧾 报销'}</span>
+                            <span class="report-date">${rep.dateTime || '日期不详'}</span>
+                        </div>
+                        <div class="report-detail">${rep.itemName || '未填物品'}</div>
+                        <div class="report-meta">
+                            <span style="background:#f59e0b10; padding:4px 12px; border-radius:40px;">¥ ${rep.amount ? Number(rep.amount).toFixed(2) : '0.00'}</span>
+                        </div>
+                        ${photoHtml}
+                    </div>
+                `;
+            });
+            reimbursementListDiv.innerHTML = html;
+        }
+
+        // ---------- 登录逻辑 ----------
+        function attemptLogin(username, password) {
+            // 管理员硬编码
+            if (username === '王琳' && password === '1472580') {
+                currentUser = 'admin';
+                isAdmin = true;
+                showHome();
+                return true;
+            }
+
+            // 普通员工验证
+            const users = loadUsers() || [];
+            const user = users.find(u => u.username === username && u.password === password);
+            if (user) {
+                currentUser = username;
+                isAdmin = false;
+                showHome();
+                return true;
+            }
+            return false;
+        }
+
+        doLoginBtn.addEventListener('click', function() {
+            const uname = loginUsername.value.trim();
+            const pwd = loginPassword.value.trim();
+            if (!uname) { alert('请输入姓名'); return; }
+            if (!attemptLogin(uname, pwd)) {
+                alert('登录失败：用户名不存在或密码错误 (员工默认123456)');
+            }
+        });
+
+        // 注册
+        doRegisterBtn.addEventListener('click', function() {
+            const newName = regName.value.trim();
+            if (!newName) { alert('名字不能为空'); return; }
+
+            // 不能注册为管理员保留? 可以注册叫王琳，但密码不是1472580。但为了避免混淆提醒一下。
+            const users = loadUsers() || [];
+            // 忽略大小写检查重名
+            const exists = users.some(u => u.username.toLowerCase() === newName.toLowerCase());
+            if (exists) {
+                alert('名字已被使用，请更换');
+                return;
+            }
+
+            // 注册: 密码固定123456
+            users.push({ username: newName, password: '123456' });
+            saveUsers(users);
+
+            // 自动登录该员工
+            currentUser = newName;
+            isAdmin = false;
+            showHome();
+        });
+
+        goToRegisterBtn.addEventListener('click', showRegister);
+        backToLoginBtn.addEventListener('click', showLogin);
+
+        logoutBtn.addEventListener('click', function() {
+            currentUser = null;
+            isAdmin = false;
+            // 清空表单
+            loginUsername.value = '';
+            loginPassword.value = '123456';
+            regName.value = '';
+            photoPreview.classList.add('hidden');
+            photoPreview.src = '';
+            photoFile.value = '';
+            showLogin();
+        });
+
+        // ---------- 提交报销 ----------
+        submitReimbursement.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (!currentUser || isAdmin) {
+                alert('只有员工可以提交报销');
+                return;
+            }
+
+            const item = itemNameInput.value.trim();
+            const amount = parseFloat(amountInput.value);
+            if (!item) { alert('请输入物品名称'); return; }
+            if (isNaN(amount) || amount <= 0) { alert('请输入有效金额'); return; }
+
+            const file = photoFile.files[0];
+            if (!file) {
+                alert('请拍照或上传照片');
+                return;
+            }
+
+            // 读取图片并存储为 dataURL
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const photoData = ev.target.result;
+                // 自动生成日期时间
+                const now = new Date();
+                const dateStr = now.getFullYear() + '-' + 
+                                String(now.getMonth()+1).padStart(2,'0') + '-' + 
+                                String(now.getDate()).padStart(2,'0') + ' ' + 
+                                String(now.getHours()).padStart(2,'0') + ':' + 
+                                String(now.getMinutes()).padStart(2,'0');
+
+                const reports = loadReports();
+                const newReport = {
+                    id: 'r_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+                    username: currentUser,
+                    itemName: item,
+                    amount: amount,
+                    dateTime: dateStr,
+                    photoDataURL: photoData,   // base64 图片
+                };
+                reports.push(newReport);
+                saveReports(reports);
+
+                // 清空表单
+                itemNameInput.value = '';
+                amountInput.value = '';
+                photoFile.value = '';
+                photoPreview.classList.add('hidden');
+                photoPreview.src = '';
+
+                // 刷新列表
+                renderReimbursements();
+                alert('报销已提交，日期已自动记录');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // 全局初始化显示登录
+        showLogin();
+
+        // 处理回车快捷登录
+        loginPassword.addEventListener('keypress', (e) => { if(e.key === 'Enter') doLoginBtn.click(); });
+    })();
+</script>
+</body>
+</html>
